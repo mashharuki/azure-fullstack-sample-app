@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: Todo API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /api/todos:
+    get:
+      operationId: listTodos
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Todo"
+                type: array
+          description: 一覧
+    post:
+      operationId: createTodo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTodo"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+          description: 作成した Todo
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: 入力が不正
+  /api/todos/{id}:
+    delete:
+      operationId: deleteTodo
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: 削除した
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: 入力が不正
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Todo がない
+    get:
+      operationId: getTodo
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+          description: Todo
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: 入力が不正
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Todo がない
+    patch:
+      operationId: updateTodo
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTodo"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+          description: 更新後の Todo
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: 入力が不正
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Todo がない
+components:
+  parameters: {}
+  schemas:
+    Todo:
+      properties:
+        id:
+          format: uuid
+          type: string
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+        completed:
+          type: boolean
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - completed
+      - createdAt
+      - id
+      - title
+      type: object
+    Error:
+      properties:
+        message:
+          type: string
+      required:
+      - message
+      type: object
+    CreateTodo:
+      properties:
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+      - title
+      type: object
+    UpdateTodo:
+      properties:
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+        completed:
+          type: boolean
+      type: object
