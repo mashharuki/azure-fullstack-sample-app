@@ -1,3 +1,5 @@
+/* Lism CSS はレイアウトが中心なので、フォーム部品の見た目はここで整える。
+ --s10 などは Lism の余白や色のトークン。 */
 button,
 input[type="text"] {
   font: inherit;

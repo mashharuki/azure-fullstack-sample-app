@@ -2,6 +2,7 @@ import { type Container, ErrorResponse, type PatchOperation } from "@azure/cosmo
 import { newTodo, type TodoRepository } from "@todo/api/repository";
 import { type Todo, todoSchema } from "@todo/schema";
 
+// SDK の例外のうち「対象がない」だけを判別する。それ以外の失敗は握りつぶさない。
 const isNotFound = (error: unknown) => error instanceof ErrorResponse && error.code === 404;
 
 // Cosmos DB はシステム項目（_etag など）を付けて返すので、境界でドメイン型に絞る。
@@ -19,6 +20,7 @@ async function nullIfNotFound<T>(operation: () => Promise<T>): Promise<T | null>
 /** パーティションキーは /id */
 export function createCosmosRepository(container: Container): TodoRepository {
   return {
+    // 全件取得はパーティションをまたぐクエリになる。件数が少ないサンプルなので許容する。
     async list() {
       const { resources } = await container.items
         .query("SELECT * FROM c ORDER BY c.createdAt DESC")
@@ -46,6 +48,7 @@ export function createCosmosRepository(container: Container): TodoRepository {
         return toTodo(resource);
       });
     },
+    // item(id, パーティションキー)。キーが /id なので両方に id を渡す。
     async delete(id) {
       const deleted = await nullIfNotFound(() => container.item(id, id).delete());
       return deleted !== null;

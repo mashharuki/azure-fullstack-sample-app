@@ -3,6 +3,7 @@ import { TitleForm } from "./components/TitleForm";
 import { TodoItem } from "./components/TodoItem";
 import { useTodos } from "./hooks/useTodos";
 
+/** 画面全体。状態は useTodos が持ち、ここは表示の組み立てだけを行う。 */
 export function App() {
   const actions = useTodos();
   const { todos, error, busy } = actions;

@@ -6,6 +6,7 @@ import { TitleForm } from "./TitleForm";
 
 type Props = { todo: Todo; actions: ReturnType<typeof useTodos> };
 
+/** Todo 1件分。表示モードと編集モードを切り替える。 */
 export function TodoItem({ todo, actions }: Props) {
   const [editing, setEditing] = useState(false);
 

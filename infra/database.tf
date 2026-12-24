@@ -1,3 +1,4 @@
+# Cosmos DB は「アカウント > データベース > コンテナ」の3階層。コンテナが DynamoDB のテーブルに近い。
 resource "azurerm_cosmosdb_account" "this" {
   name                = "cosmos-${local.name}"
   resource_group_name = azurerm_resource_group.this.name
@@ -9,10 +10,12 @@ resource "azurerm_cosmosdb_account" "this" {
   # キー認証を無効にし、Entra ID（マネージド ID）だけを許可する
   local_authentication_enabled = false
 
+  # 使った分だけの課金（DynamoDB のオンデマンドに相当）
   capabilities {
     name = "EnableServerless"
   }
 
+  # Session は、書き込んだクライアント自身が直後に最新を読める整合性レベル
   consistency_policy {
     consistency_level = "Session"
   }
@@ -43,5 +46,6 @@ resource "azurerm_cosmosdb_sql_container" "todos" {
   resource_group_name = azurerm_resource_group.this.name
   account_name        = azurerm_cosmosdb_account.this.name
   database_name       = azurerm_cosmosdb_sql_database.this.name
+  # DynamoDB のパーティションキーに相当。変更するにはコンテナの作り直しが必要。
   partition_key_paths = ["/id"]
 }

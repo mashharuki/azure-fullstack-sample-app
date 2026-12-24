@@ -1,10 +1,12 @@
 import type { Todo } from "@todo/schema";
 import { newTodo, type TodoRepository } from "./types";
 
+/** ローカル開発とテスト用。プロセスを終了するとデータは消える。 */
 export function createMemoryRepository(): TodoRepository {
   const todos = new Map<string, Todo>();
   return {
     async list() {
+      // Map は追加順を保つので、逆順にすると新しい順になる
       return [...todos.values()].reverse();
     },
     async get(id) {

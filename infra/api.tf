@@ -1,9 +1,11 @@
+# Functions がデプロイパッケージと内部情報を置く Storage。アプリのデータは入れない。
 resource "azurerm_storage_account" "functions" {
-  name                            = "st${var.project}${random_string.suffix.result}"
-  resource_group_name             = azurerm_resource_group.this.name
-  location                        = azurerm_resource_group.this.location
-  account_tier                    = "Standard"
-  account_replication_type        = "LRS"
+  name                     = "st${var.project}${random_string.suffix.result}"
+  resource_group_name      = azurerm_resource_group.this.name
+  location                 = azurerm_resource_group.this.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+  # アクセスキーを無効にし、Entra ID による認証だけにする
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = false
   tags                            = local.tags
@@ -14,6 +16,7 @@ resource "azurerm_storage_container" "deployments" {
   storage_account_id = azurerm_storage_account.functions.id
 }
 
+# Functions の実行環境（料金プラン）。Flex Consumption は使わない間ゼロまで縮む。
 resource "azurerm_service_plan" "api" {
   name                = "plan-${local.name}"
   resource_group_name = azurerm_resource_group.this.name
@@ -36,11 +39,14 @@ resource "azurerm_function_app_flex_consumption" "api" {
   storage_container_endpoint  = "${azurerm_storage_account.functions.primary_blob_endpoint}${azurerm_storage_container.deployments.name}"
   storage_authentication_type = "SystemAssignedIdentity"
 
-  runtime_name           = "node"
-  runtime_version        = "24"
+  runtime_name    = "node"
+  runtime_version = "24"
+  # 1インスタンスのメモリと、台数の上限。上限は想定外の負荷で費用が膨らむのを抑える。
   instance_memory_in_mb  = 512
   maximum_instance_count = 40
 
+  # この Function App 専用の ID を Azure に発行させる（IAM ロールに近い）。
+  # 権限は下のロール割り当てで与える。
   identity {
     type = "SystemAssigned"
   }
@@ -52,6 +58,7 @@ resource "azurerm_function_app_flex_consumption" "api" {
     COSMOS_CONTAINER                 = azurerm_cosmosdb_sql_container.todos.name
   }
 
+  # このアプリの画面のオリジンだけに、ブラウザからの呼び出しを許可する
   site_config {
     cors {
       allowed_origins = ["https://${azurerm_static_web_app.web.default_host_name}"]
@@ -59,6 +66,7 @@ resource "azurerm_function_app_flex_consumption" "api" {
   }
 }
 
+# IAM ポリシーのアタッチに相当。scope で対象をこの Storage だけに絞る。
 resource "azurerm_role_assignment" "functions_storage" {
   scope                = azurerm_storage_account.functions.id
   role_definition_name = "Storage Blob Data Owner"

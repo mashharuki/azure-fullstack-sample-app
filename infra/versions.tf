@@ -15,6 +15,7 @@ terraform {
 
 # サブスクリプションは環境変数 ARM_SUBSCRIPTION_ID で指定する
 provider "azurerm" {
+  # Storage をアクセスキーではなく Entra ID で操作する（キーを無効にしているため）
   storage_use_azuread = true
 
   # azurerm 5.x は既定で何も登録しないため、使うものを明示する

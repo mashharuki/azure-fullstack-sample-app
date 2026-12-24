@@ -2,11 +2,13 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { createTodoSchema, todoSchema, updateTodoSchema } from "@todo/schema";
 import type { TodoRepository } from "../repositories/types";
 
+// openapi("名前") を付けると、OpenAPI 定義の components に同じ名前で出力される
 const Todo = todoSchema.openapi("Todo");
 const CreateTodo = createTodoSchema.openapi("CreateTodo");
 const UpdateTodo = updateTodoSchema.openapi("UpdateTodo");
 const ErrorBody = z.object({ message: z.string() }).openapi("Error");
 
+// 以下はルート定義の繰り返しを減らすための小さな関数
 const params = z.object({ id: z.uuid() });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({
   description,
@@ -19,6 +21,8 @@ const body = <T extends z.ZodType>(schema: T) => ({
 const badRequest = json(ErrorBody, "入力が不正");
 const notFound = json(ErrorBody, "Todo がない");
 
+// ルート定義は入力検証と OpenAPI 出力の両方に使われる。
+// operationId は生成クライアントのメソッド名（listTodos など）になる。
 const routes = {
   list: createRoute({
     method: "get",
@@ -56,8 +60,10 @@ const routes = {
   }),
 };
 
+/** Todo の CRUD。保存の方法は知らず、TodoRepository だけに依存する。 */
 export function createTodoRoutes(repository: TodoRepository) {
   const app = new OpenAPIHono({
+    // zod の検証に失敗したときの共通の返し方
     defaultHook: (result, c) => {
       if (!result.success) {
         return c.json({ message: result.error.issues.map((i) => i.message).join(", ") }, 400);

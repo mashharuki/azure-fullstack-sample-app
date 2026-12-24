@@ -2,6 +2,7 @@ import { todoTitleSchema } from "@todo/schema";
 import { Flex } from "lism-css/react";
 import { type FormEvent, type ReactNode, useState } from "react";
 
+// 新規追加と編集で共用するフォーム。initialTitle があれば編集。
 type Props = {
   label: string;
   submitLabel: string;
@@ -13,6 +14,7 @@ type Props = {
 
 export function TitleForm(props: Props) {
   const [title, setTitle] = useState(props.initialTitle ?? "");
+  // API と同じ zod 定義で検証する（最終的な検証はサーバー側で行う）
   const parsed = todoTitleSchema.safeParse(title);
 
   const submit = async (event: FormEvent) => {

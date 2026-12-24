@@ -2,7 +2,9 @@ import type { Todo } from "@todo/api-client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 
+/** Todo の状態と操作をまとめたフック。画面の部品は API を直接呼ばない。 */
 export function useTodos() {
+  // null は「まだ読み込んでいない」。空配列（0件）と区別する。
   const [todos, setTodos] = useState<Todo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,7 @@ export function useTodos() {
     }
   }, []);
 
+  // 最初の表示で一覧を読み込む
   useEffect(() => {
     void run();
   }, [run]);
