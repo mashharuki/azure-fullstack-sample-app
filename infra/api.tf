@@ -52,6 +52,10 @@ resource "azurerm_function_app_flex_consumption" "api" {
   }
 
   app_settings = {
+    # azurerm プロバイダーは、アクセスキーが空の接続文字列を AzureWebJobsStorage に自動で入れる。
+    # これが下の __accountName より優先されてホストキーを扱えなくなるため、空文字で打ち消す。
+    # プロバイダーはこの値を読み戻さないので、plan には毎回この1件が差分として出る。
+    AzureWebJobsStorage              = ""
     AzureWebJobsStorage__accountName = azurerm_storage_account.functions.name
     COSMOS_ENDPOINT                  = azurerm_cosmosdb_account.this.endpoint
     COSMOS_DATABASE                  = azurerm_cosmosdb_sql_database.this.name

@@ -16,6 +16,9 @@ pnpm build
 
 # apply は変更内容を表示して、確認を求める
 terraform -chdir=infra init
+# 画面のホスト名が未確定のまま全体を apply すると、CORS 設定で azurerm プロバイダーがエラーになる。
+# そのため Static Web App を先に作る（作成済みなら変更なしで通過し、確認も求めない）。
+terraform -chdir=infra apply -target=azurerm_static_web_app.web
 terraform -chdir=infra apply
 output() { terraform -chdir=infra output -raw "$1"; }
 
