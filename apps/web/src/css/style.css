@@ -1,0 +1,12 @@
+button,
+input[type="text"] {
+  font: inherit;
+  padding: var(--s10) var(--s20);
+  border: 1px solid var(--divider);
+  border-radius: var(--bdrs--10);
+  background: var(--base);
+  color: inherit;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
