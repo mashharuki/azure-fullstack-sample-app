@@ -1,0 +1,23 @@
+{
+  "name": "@todo/functions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown && cp host.json dist/app/ && cp package.deploy.json dist/app/package.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@azure/cosmos": "4.10.4",
+    "@azure/functions": "4.17.1",
+    "@azure/identity": "4.14.1",
+    "@todo/api": "workspace:*",
+    "@todo/schema": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "tsdown": "0.23.12",
+    "vitest": "5.1.2"
+  }
+}

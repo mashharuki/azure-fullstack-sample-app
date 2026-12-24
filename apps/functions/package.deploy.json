@@ -1,0 +1,6 @@
+{
+  "name": "todo-api-functions",
+  "private": true,
+  "type": "module",
+  "main": "functions.mjs"
+}
