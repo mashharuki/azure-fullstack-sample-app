@@ -1,0 +1,28 @@
+{
+  "name": "@todo/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/dev.ts",
+    "openapi": "tsx scripts/write-openapi.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.6.5",
+    "@todo/schema": "workspace:*",
+    "hono": "5.0.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.13",
+    "@types/node": "24.0.0",
+    "tsx": "4.23.16",
+    "vitest": "5.1.2"
+  },
+  "exports": {
+    ".": "./src/app.ts",
+    "./repository": "./src/repositories/types.ts",
+    "./testing": "./test/todo-api.suite.ts"
+  }
+}
