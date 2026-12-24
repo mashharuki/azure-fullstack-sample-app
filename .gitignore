@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.zip
+.env
+.env.*
+!.env.example
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/*.tfvars
+!infra/*.tfvars.example
+local.settings.json

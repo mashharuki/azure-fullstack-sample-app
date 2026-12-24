@@ -1,0 +1,29 @@
+{
+  "name": "azure-fullstack-sample-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "knip": "knip",
+    "cpd": "jscpd apps packages scripts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm knip && pnpm cpd && pnpm build",
+    "generate": "bash scripts/generate-client.sh",
+    "deploy:azure": "bash scripts/deploy.sh",
+    "destroy:azure": "terraform -chdir=infra destroy"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "jscpd": "5.4.4",
+    "knip": "6.58.0",
+    "typescript": "7.1.2"
+  }
+}
